@@ -306,7 +306,12 @@ public class MainActivity extends Activity {
             if (resultCode == RESULT_OK) {
                 Toast.makeText(this, "Clone Space ready!", Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "Clone Space setup cancelled", Toast.LENGTH_SHORT).show();
+                boolean hasOtherProfile = userManager != null && userManager.getUserProfiles().size() > 1;
+                Toast.makeText(this,
+                        hasOtherProfile
+                                ? "Clone Space setup cancelled (Android allows one Work Profile per device)"
+                                : "Clone Space setup cancelled",
+                        Toast.LENGTH_LONG).show();
             }
             refreshState();
         }
@@ -454,7 +459,13 @@ public class MainActivity extends Activity {
         List<UserHandle> profiles = userManager.getUserProfiles();
         for (UserHandle uh : profiles) {
             if (!uh.equals(self)) {
-                return uh;
+                try {
+                    if (launcherApps != null
+                            && !launcherApps.getActivityList(getPackageName(), uh).isEmpty()) {
+                        return uh;
+                    }
+                } catch (Exception ignored) {
+                }
             }
         }
         return null;
