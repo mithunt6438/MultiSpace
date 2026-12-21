@@ -12,7 +12,7 @@ Clean, ad-free dual/multi-space Android app cloner built on Android's official *
 - Zero ads, zero trackers
 
 ## Latest Release
-Download `MultiSpace.apk` (`v1.1.0`, `com.multispace.cloner`, `minSdk 26`, `targetSdk 35`) from the **Releases** tab.
+Download `MultiSpace.apk` (`v1.2.0`, `com.multispace.cloner`, `minSdk 26`, `targetSdk 35`) from the **Releases** tab.
 
 ## Build
 Requires JDK 17 and Android SDK (`platforms/android-35`, `build-tools/36.0.0`): compiles with `aapt2`, `javac`, `d8`, `zipalign`, and `apksigner`.

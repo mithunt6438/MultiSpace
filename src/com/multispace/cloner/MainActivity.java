@@ -174,6 +174,23 @@ public class MainActivity extends Activity {
             return;
         }
 
+        // When opened from the Personal home screen and Clone Space is active,
+        // jump straight into the Clone Space copy where Profile Owner APIs work.
+        if (!isInsideCloneProfile && launcherApps != null) {
+            UserHandle work = getWorkProfileHandle();
+            if (work != null && !isWorkProfilePaused(work)) {
+                try {
+                    List<LauncherActivityInfo> list = launcherApps.getActivityList(getPackageName(), work);
+                    if (!list.isEmpty()) {
+                        launcherApps.startMainActivity(list.get(0).getComponentName(), work, null, null);
+                        finish();
+                        return;
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
         setContentView(buildUi());
 
         if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_JUST_PROVISIONED, false)) {
@@ -422,6 +439,16 @@ public class MainActivity extends Activity {
         applyFilter();
     }
 
+    private boolean isWorkProfilePaused(UserHandle work) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && userManager != null && work != null) {
+            try {
+                return userManager.isQuietModeEnabled(work);
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
+    }
+
     private UserHandle getWorkProfileHandle() {
         UserHandle self = Process.myUserHandle();
         List<UserHandle> profiles = userManager.getUserProfiles();
@@ -616,6 +643,19 @@ public class MainActivity extends Activity {
     }
 
     private void openPlayStoreForPackage(String pkg) {
+        if (!isInsideCloneProfile && pkg == null && launcherApps != null) {
+            UserHandle work = getWorkProfileHandle();
+            if (work != null) {
+                try {
+                    List<LauncherActivityInfo> list = launcherApps.getActivityList("com.android.vending", work);
+                    if (!list.isEmpty()) {
+                        launcherApps.startMainActivity(list.get(0).getComponentName(), work, null, null);
+                        return;
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }
         try {
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setData(Uri.parse(pkg == null
@@ -651,6 +691,16 @@ public class MainActivity extends Activity {
                 startProvisioning();
                 return;
             }
+            if (isWorkProfilePaused(work)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && userManager != null) {
+                    try {
+                        userManager.requestQuietModeEnabled(false, work);
+                    } catch (Exception ignored) {
+                    }
+                }
+                Toast.makeText(this, "Enabling Clone Space — please try again in a second.", Toast.LENGTH_LONG).show();
+                return;
+            }
             // Try direct one-tap cross-profile clone into Clone Space
             Intent trigger = new Intent(ACTION_CLONE_PKG);
             trigger.addCategory(Intent.CATEGORY_DEFAULT);
@@ -663,13 +713,8 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) {
                 }
             }
-            new AlertDialog.Builder(this)
-                    .setTitle("Clone " + entry.label)
-                    .setMessage("Open Clone Space Manager once to enable one-tap cloning (and also update the Clone Space copy of MultiSpace if prompted), then tap Clone on " + entry.label + ".")
-                    .setPositiveButton("Open Clone Manager", (d, w) -> onPrimaryAction())
-                    .setNeutralButton("Play Store", (d, w) -> openPlayStoreForPackage(entry.packageName))
-                    .setNegativeButton("Cancel", null)
-                    .show();
+            Toast.makeText(this, "Opening Clone Space — tap Clone on " + entry.label, Toast.LENGTH_SHORT).show();
+            onPrimaryAction();
         }
     }
 
