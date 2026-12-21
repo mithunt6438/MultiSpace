@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MultiSpace</string>
+    <string name="admin_desc">Manages your isolated Clone Space (Android Work Profile) to run second instances of apps like WhatsApp, Facebook, and Upstox safely with zero repackaging.</string>
+</resources>
